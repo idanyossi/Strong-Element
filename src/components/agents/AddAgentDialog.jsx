@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Plus, Loader2 } from 'lucide-react';
+import { Plus, Pencil, Loader2 } from 'lucide-react';
 import { he } from '@/locales/he';
 
 const { agentForm: t } = he;
@@ -29,17 +29,40 @@ const initialForm = {
   specializations: '',
 };
 
-export default function AddAgentDialog() {
+const toForm = (item) => {
+  if (!item) return initialForm;
+  const { id, created_date, updated_date, ...rest } = item;
+  // Optional fields saved as null would fail validation on save, so drop them.
+  Object.keys(rest).forEach((key) => rest[key] === null && delete rest[key]);
+  return {
+    ...initialForm,
+    ...rest,
+    years_experience:
+      rest.years_experience === undefined || rest.years_experience === null
+        ? ''
+        : String(rest.years_experience),
+    specializations: Array.isArray(rest.specializations) ? rest.specializations.join(', ') : '',
+  };
+};
+
+/** @param {{ item?: any }} props */
+export default function AddAgentDialog({ item } = {}) {
+  const isEdit = Boolean(item);
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState(initialForm);
+  const [form, setForm] = useState(() => toForm(item));
   const queryClient = useQueryClient();
 
+  const handleOpenChange = (next) => {
+    if (next) setForm(toForm(item));
+    setOpen(next);
+  };
+
   const createMutation = useMutation({
-    mutationFn: (data) => api.agents.create(data),
+    mutationFn: (data) => (isEdit ? api.agents.update(item.id, data) : api.agents.create(data)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['agents'] });
       setOpen(false);
-      setForm(initialForm);
+      setForm(toForm(item));
     },
   });
 
@@ -59,15 +82,25 @@ export default function AddAgentDialog() {
   const update = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button className="bg-[#C9A84C] hover:bg-[#D4B96A] text-[#0A1628] rounded-none h-11 font-semibold">
-          <Plus className="ms-2 h-4 w-4" /> {t.addButton}
-        </Button>
+        {isEdit ? (
+          <button
+            type="button"
+            className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-blue-100 text-[#082b86] hover:bg-blue-200 transition-colors"
+            aria-label={`${t.editButton} ${item.name}`}
+          >
+            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        ) : (
+          <Button className="bg-[#C9A84C] hover:bg-[#D4B96A] text-[#0A1628] rounded-none h-11 font-semibold">
+            <Plus className="ms-2 h-4 w-4" /> {t.addButton}
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto rounded-none">
         <DialogHeader>
-          <DialogTitle className="text-[#0A1628] text-xl font-bold">{t.dialogTitle}</DialogTitle>
+          <DialogTitle className="text-[#0A1628] text-xl font-bold">{isEdit ? t.editDialogTitle : t.dialogTitle}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 mt-4">
           <div>
@@ -166,7 +199,7 @@ export default function AddAgentDialog() {
               className="bg-[#0A1628] hover:bg-[#1B2D4F] rounded-none"
             >
               {createMutation.isPending && <Loader2 className="ms-2 h-4 w-4 animate-spin" />}
-              {t.submitButton}
+              {isEdit ? t.saveButton : t.submitButton}
             </Button>
           </div>
         </form>

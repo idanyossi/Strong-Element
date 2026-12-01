@@ -232,6 +232,9 @@ export const he = {
     featuredLabel: "נכס נבחר",
     cancelButton: "ביטול",
     submitButton: "יצירת נכס",
+    editButton: "עריכת נכס",
+    editDialogTitle: "עריכת נכס",
+    saveButton: "שמירת שינויים",
   },
 
   agents: {
@@ -266,6 +269,9 @@ export const he = {
     specializationsPlaceholder: "דירות יוקרה, מסחרי, השקעות",
     cancelButton: "ביטול",
     submitButton: "הוספת איש צוות",
+    editButton: "עריכת איש צוות",
+    editDialogTitle: "עריכת איש צוות",
+    saveButton: "שמירת שינויים",
   },
 
   articles: {
@@ -303,6 +309,9 @@ export const he = {
     imageUrlLabel: "Cover Image URL",
     cancelButton: "Cancel",
     submitButton: "Publish Article",
+    editButton: "Edit",
+    editDialogTitle: "Edit Article",
+    saveButton: "Save Changes",
     categories: [
       { value: "market_insights", label: "Market Insights" },
       { value: "investment_tips", label: "Investment Tips" },

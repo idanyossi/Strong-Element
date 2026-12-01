@@ -196,17 +196,20 @@ export default function Admin() {
                       {item.city}{item.neighborhood ? ` · ${item.neighborhood}` : ""} · ${item.price?.toLocaleString()}
                     </p>
                   </div>
-                  <button
-                    onClick={() => {
-                      if (window.confirm(`Delete "${item.title}"?`))
-                        deleteListingMutation.mutate(item.id);
-                    }}
-                    className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600 hover:bg-red-200 transition-colors"
-                    type="button"
-                    aria-label={`Delete ${item.title}`}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <AddListingDialog item={item} />
+                    <button
+                      onClick={() => {
+                        if (window.confirm(`Delete "${item.title}"?`))
+                          deleteListingMutation.mutate(item.id);
+                      }}
+                      className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600 hover:bg-red-200 transition-colors"
+                      type="button"
+                      aria-label={`Delete ${item.title}`}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -223,17 +226,20 @@ export default function Admin() {
                     <p className="font-bold text-[#082b86]">{item.name}</p>
                     <p className="text-sm text-slate-500">{item.title || "—"}</p>
                   </div>
-                  <button
-                    onClick={() => {
-                      if (window.confirm(`Delete "${item.name}"?`))
-                        deleteAgentMutation.mutate(item.id);
-                    }}
-                    className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600 hover:bg-red-200 transition-colors"
-                    type="button"
-                    aria-label={`Delete ${item.name}`}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <AddAgentDialog item={item} />
+                    <button
+                      onClick={() => {
+                        if (window.confirm(`Delete "${item.name}"?`))
+                          deleteAgentMutation.mutate(item.id);
+                      }}
+                      className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600 hover:bg-red-200 transition-colors"
+                      type="button"
+                      aria-label={`Delete ${item.name}`}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -252,17 +258,20 @@ export default function Admin() {
                       {item.author_name || "—"} · {item.category}
                     </p>
                   </div>
-                  <button
-                    onClick={() => {
-                      if (window.confirm(`Delete "${item.title}"?`))
-                        deleteArticleMutation.mutate(item.id);
-                    }}
-                    className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600 hover:bg-red-200 transition-colors"
-                    type="button"
-                    aria-label={`Delete ${item.title}`}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <AddArticleDialog item={item} />
+                    <button
+                      onClick={() => {
+                        if (window.confirm(`Delete "${item.title}"?`))
+                          deleteArticleMutation.mutate(item.id);
+                      }}
+                      className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600 hover:bg-red-200 transition-colors"
+                      type="button"
+                      aria-label={`Delete ${item.title}`}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

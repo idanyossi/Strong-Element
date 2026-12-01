@@ -169,6 +169,24 @@ app.get('/api/auth/me', (req, res) => {
   }
 });
 
+// Replaces a document's editable fields, keeping its id and created_date.
+const updateById = (collection) => async (req, res) => {
+  try {
+    const existing = await db.collection(collection).findOne({ id: req.params.id });
+    if (!existing) return res.status(404).json({ error: 'Not found' });
+    const updated = {
+      ...req.body,
+      id: existing.id,
+      created_date: existing.created_date,
+      updated_date: new Date().toISOString(),
+    };
+    await db.collection(collection).replaceOne({ id: req.params.id }, updated);
+    res.json(clean(updated));
+  } catch (err) {
+    logAndFail(res, `PUT /api/${collection}/:id`, err);
+  }
+};
+
 // ── Listings ──────────────────────────────────────────────────────────────────
 app.get('/api/listings', async (req, res) => {
   try {
@@ -192,6 +210,8 @@ app.post('/api/listings', requireAdmin, validateBody(listingSchema), async (req,
     logAndFail(res, 'POST /api/listings', err);
   }
 });
+
+app.put('/api/listings/:id', requireAdmin, validateBody(listingSchema), updateById('listings'));
 
 app.delete('/api/listings/:id', requireAdmin, async (req, res) => {
   try {
@@ -225,6 +245,8 @@ app.post('/api/agents', requireAdmin, validateBody(agentSchema), async (req, res
   }
 });
 
+app.put('/api/agents/:id', requireAdmin, validateBody(agentSchema), updateById('agents'));
+
 app.delete('/api/agents/:id', requireAdmin, async (req, res) => {
   try {
     await db.collection('agents').deleteOne({ id: req.params.id });
@@ -256,6 +278,8 @@ app.post('/api/articles', requireAdmin, validateBody(articleSchema), async (req,
     logAndFail(res, 'POST /api/articles', err);
   }
 });
+
+app.put('/api/articles/:id', requireAdmin, validateBody(articleSchema), updateById('articles'));
 
 app.delete('/api/articles/:id', requireAdmin, async (req, res) => {
   try {

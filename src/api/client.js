@@ -32,18 +32,24 @@ export const api = {
     featured: () => apiFetch('/api/listings?featured=true'),
     create: (data) =>
       apiFetch('/api/listings', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id, data) =>
+      apiFetch(`/api/listings/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
     delete: (id) => apiFetch(`/api/listings/${id}`, { method: 'DELETE' }),
   },
   agents: {
     list: () => apiFetch('/api/agents'),
     create: (data) =>
       apiFetch('/api/agents', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id, data) =>
+      apiFetch(`/api/agents/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
     delete: (id) => apiFetch(`/api/agents/${id}`, { method: 'DELETE' }),
   },
   articles: {
     list: () => apiFetch('/api/articles'),
     create: (data) =>
       apiFetch('/api/articles', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id, data) =>
+      apiFetch(`/api/articles/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
     delete: (id) => apiFetch(`/api/articles/${id}`, { method: 'DELETE' }),
   },
 };

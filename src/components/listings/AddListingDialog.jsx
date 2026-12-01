@@ -20,7 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Plus, Loader2 } from "lucide-react";
+import { Plus, Pencil, Loader2 } from "lucide-react";
 import { he } from "@/locales/he";
 
 const { listingForm: t, propertyTypeLabels, statusLabels } = he;
@@ -46,18 +46,41 @@ const initialForm = {
   apartment_breakdown: [],
 };
 
-export default function AddListingDialog() {
+const NUMBER_FIELDS = ["price", "bedrooms", "bathrooms", "area_sqft", "total_apartments"];
+
+// Turns a saved listing into form state: numbers become strings for the inputs,
+// and fields the form doesn't show (gallery, features, agent) are carried along.
+const toForm = (item) => {
+  if (!item) return initialForm;
+  const { id, created_date, updated_date, ...rest } = item;
+  // Optional fields saved as null would fail validation on save, so drop them.
+  Object.keys(rest).forEach((key) => rest[key] === null && delete rest[key]);
+  const form = { ...initialForm, ...rest, apartment_breakdown: rest.apartment_breakdown || [] };
+  NUMBER_FIELDS.forEach((key) => {
+    form[key] = rest[key] === undefined || rest[key] === null ? "" : String(rest[key]);
+  });
+  return form;
+};
+
+/** @param {{ item?: any }} props */
+export default function AddListingDialog({ item } = {}) {
+  const isEdit = Boolean(item);
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState(initialForm);
+  const [form, setForm] = useState(() => toForm(item));
   const queryClient = useQueryClient();
 
+  const handleOpenChange = (next) => {
+    if (next) setForm(toForm(item));
+    setOpen(next);
+  };
+
   const createMutation = useMutation({
-    mutationFn: (data) => api.listings.create(data),
+    mutationFn: (data) => (isEdit ? api.listings.update(item.id, data) : api.listings.create(data)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["listings"] });
       queryClient.invalidateQueries({ queryKey: ["featured-listings"] });
       setOpen(false);
-      setForm(initialForm);
+      setForm(toForm(item));
     },
   });
 
@@ -70,6 +93,7 @@ export default function AddListingDialog() {
       bedrooms: form.bedrooms ? Number(form.bedrooms) : undefined,
       bathrooms: form.bathrooms ? Number(form.bathrooms) : undefined,
       area_sqft: form.area_sqft ? Number(form.area_sqft) : undefined,
+      total_apartments: form.total_apartments ? Number(form.total_apartments) : undefined,
     };
     createMutation.mutate(data);
   };
@@ -90,16 +114,26 @@ export default function AddListingDialog() {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button className="bg-[#C9A84C] hover:bg-[#D4B96A] text-[#0A1628] rounded-none h-11 font-semibold">
-          <Plus className="ms-2 h-4 w-4" /> {t.addButton}
-        </Button>
+        {isEdit ? (
+          <button
+            type="button"
+            className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-blue-100 text-[#082b86] hover:bg-blue-200 transition-colors"
+            aria-label={`${t.editButton} ${item.title}`}
+          >
+            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        ) : (
+          <Button className="bg-[#C9A84C] hover:bg-[#D4B96A] text-[#0A1628] rounded-none h-11 font-semibold">
+            <Plus className="ms-2 h-4 w-4" /> {t.addButton}
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto rounded-none">
         <DialogHeader>
           <DialogTitle className="text-[#0A1628] text-xl font-bold">
-            {t.dialogTitle}
+            {isEdit ? t.editDialogTitle : t.dialogTitle}
           </DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-5 mt-4">
@@ -275,7 +309,7 @@ export default function AddListingDialog() {
               className="bg-[#0A1628] hover:bg-[#1B2D4F] rounded-none"
             >
               {createMutation.isPending && <Loader2 className="ms-2 h-4 w-4 animate-spin" />}
-              {t.submitButton}
+              {isEdit ? t.saveButton : t.submitButton}
             </Button>
           </div>
         </form>
