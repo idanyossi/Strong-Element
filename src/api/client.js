@@ -44,6 +44,12 @@ export const api = {
       apiFetch(`/api/agents/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
     delete: (id) => apiFetch(`/api/agents/${id}`, { method: 'DELETE' }),
   },
+  inquiries: {
+    create: (data) =>
+      apiFetch('/api/inquiries', { method: 'POST', body: JSON.stringify(data) }),
+    list: () => apiFetch('/api/inquiries'),
+    delete: (id) => apiFetch(`/api/inquiries/${id}`, { method: 'DELETE' }),
+  },
   articles: {
     list: () => apiFetch('/api/articles'),
     create: (data) =>

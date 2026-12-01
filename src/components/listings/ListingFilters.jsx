@@ -12,7 +12,12 @@ import {
 import { Search, X } from "lucide-react";
 import { he } from "@/locales/he";
 
-const { listingFilters: t, propertyTypeLabels, statusLabels } = he;
+const { listingFilters: t, propertyTypeLabels, statusLabels, listingCategoryLabels } = he;
+
+const CATEGORY_OPTIONS = [
+  { value: "all", label: t.allCategories },
+  ...Object.entries(listingCategoryLabels).map(([value, label]) => ({ value, label })),
+];
 
 const PROPERTY_TYPES = [
   { value: "all", label: t.allTypes },
@@ -39,6 +44,7 @@ export default function ListingFilters({ filters, setFilters, isMobile }) {
 
   const clearFilters = () => {
     setFilters({
+      category: "all",
       search: "",
       property_type: "all",
       status: "all",
@@ -50,6 +56,7 @@ export default function ListingFilters({ filters, setFilters, isMobile }) {
   };
 
   const hasActiveFilters =
+    (filters.category && filters.category !== "all") ||
     filters.search ||
     filters.property_type !== "all" ||
     filters.status !== "all" ||
@@ -96,6 +103,30 @@ export default function ListingFilters({ filters, setFilters, isMobile }) {
       </div>
 
       <div className={isMobile ? "grid grid-cols-2 gap-3" : "space-y-5"}>
+        <div className={isMobile ? "col-span-2" : undefined}>
+          <Label
+            htmlFor={`category-${suffix}`}
+            className={isMobile ? "sr-only" : "mb-2 block text-xs font-black text-slate-500"}
+          >
+            {t.categoryLabel}
+          </Label>
+          <Select
+            value={filters.category || "all"}
+            onValueChange={(v) => updateFilter("category", v)}
+          >
+            <SelectTrigger id={`category-${suffix}`} className="h-12 rounded-full border-slate-200">
+              <SelectValue placeholder={t.categoryLabel} />
+            </SelectTrigger>
+            <SelectContent>
+              {CATEGORY_OPTIONS.map((c) => (
+                <SelectItem key={c.value} value={c.value}>
+                  {c.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
         <div>
           <Label
             htmlFor={`property-type-${suffix}`}

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { createPageUrl } from "@/utils";
 import Footer from "./components/shared/Footer";
+import CookieNotice from "./components/shared/CookieNotice";
 import { he } from "@/locales/he";
 
 const { brand, common, layout, routes } = he;
@@ -42,9 +43,6 @@ export default function Layout({ children, currentPageName }) {
             >
               <span className="text-2xl font-black uppercase tracking-[-0.06em] text-white lg:text-[34px]">
                 {brand.name}
-              </span>
-              <span className="me-3 hidden text-[11px] font-extrabold uppercase tracking-wide text-white/70 sm:inline">
-                {brand.since}
               </span>
             </Link>
 
@@ -125,6 +123,7 @@ export default function Layout({ children, currentPageName }) {
       </main>
 
       <Footer />
+      <CookieNotice />
     </div>
   );
 }

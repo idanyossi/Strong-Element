@@ -26,6 +26,8 @@ const ITEMS_PER_PAGE = 12;
 
 export default function Listings() {
   const [filters, setFilters] = useState({
+    category:
+      new URLSearchParams(window.location.search).get("category") || "all",
     search: "",
     property_type: "all",
     status: "all",
@@ -68,6 +70,9 @@ export default function Listings() {
           l.neighborhood?.toLowerCase().includes(s) ||
           l.description?.toLowerCase().includes(s),
       );
+    }
+    if (filters.category && filters.category !== "all") {
+      result = result.filter((l) => l.category === filters.category);
     }
     if (filters.property_type !== "all") {
       result = result.filter((l) => l.property_type === filters.property_type);

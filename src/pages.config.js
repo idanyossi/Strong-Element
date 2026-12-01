@@ -54,6 +54,8 @@ import Listings from './pages/Listing';
 import Articles from './pages/Articles';
 import Accessibility from './pages/Accessibility';
 import Privacy from './pages/Privacy';
+import Cyprus from './pages/Cyprus';
+import Contact from './pages/Contact';
 import __Layout from './Layout.jsx';
 
 
@@ -65,6 +67,8 @@ export const PAGES = {
     "Articles": Articles,
     "Accessibility": Accessibility,
     "Privacy": Privacy,
+    "Cyprus": Cyprus,
+    "Contact": Contact,
 }
 
 export const pagesConfig = {

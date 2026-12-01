@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Clock, MapPin, Phone } from "lucide-react";
 import { he } from "@/locales/he";
 
 const { footer, routes } = he;
@@ -49,15 +49,20 @@ export default function Footer() {
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="h-4 w-4 flex-shrink-0 text-white" aria-hidden="true" />
-                <a href={`tel:+972${footer.phone.replace(/^0/, "")}`} className="hover:text-white">
+                <a href={`tel:+972${footer.phone.replace(/\D/g, "").replace(/^0/, "")}`} className="hover:text-white">
                   {footer.phone}
                 </a>
               </li>
-              <li className="flex items-center gap-3">
-                <Mail className="h-4 w-4 flex-shrink-0 text-white" aria-hidden="true" />
-                <a href={`mailto:${footer.email}`} className="hover:text-white">
-                  {footer.email}
-                </a>
+              <li className="flex items-start gap-3">
+                <Clock className="mt-0.5 h-4 w-4 flex-shrink-0 text-white" aria-hidden="true" />
+                <div>
+                  <span className="sr-only">{footer.hoursTitle}: </span>
+                  {footer.hours.map((h) => (
+                    <p key={h.days}>
+                      {h.days}: <span dir="ltr">{h.time}</span>
+                    </p>
+                  ))}
+                </div>
               </li>
             </ul>
           </div>

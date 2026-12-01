@@ -26,19 +26,16 @@ export default function HeroSection() {
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           className="w-full"
         >
-          <p className="mb-5 text-sm font-black uppercase tracking-[0.2em] text-white/80">
+          <p dir="ltr" className="mb-5 text-sm font-black uppercase tracking-[0.2em] text-white/80">
             {hero.eyebrow}
           </p>
-          <h1 className="mx-auto max-w-4xl text-5xl font-black leading-[0.98] tracking-[-0.055em] text-white sm:text-6xl lg:text-[76px]">
+          <h1 dir="ltr" className="mx-auto max-w-4xl text-5xl font-black leading-[0.98] tracking-[-0.055em] text-white sm:text-6xl lg:text-[76px]">
             {hero.title}
           </h1>
 
           <div className="mx-auto mt-7 max-w-3xl space-y-5 text-base font-extrabold leading-relaxed text-white sm:text-lg">
-            <blockquote>
-              {hero.quote}
-              <span className="block text-sm text-white/75">{hero.quoteAuthor}</span>
-            </blockquote>
-            <p>{hero.body}</p>
+            <p className="text-lg sm:text-xl">{hero.tagline}</p>
+            <p className="font-bold text-white/85">{hero.body}</p>
           </div>
 
           <div className="mx-auto mt-9 flex max-w-[740px] items-center rounded-full bg-white p-2 shadow-2xl">
@@ -56,18 +53,18 @@ export default function HeroSection() {
           </div>
 
           <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link to={createPageUrl("Listings")} className="w-full max-w-xs sm:w-auto">
+            <Link to={`${createPageUrl("Contact")}?topic=consultation`} className="w-full max-w-xs sm:w-auto">
               <Button className="h-auto min-h-12 w-full whitespace-normal rounded-full bg-white px-7 py-3 text-center text-sm font-extrabold text-[#082b86] hover:bg-slate-100 sm:w-auto sm:whitespace-nowrap">
                 {hero.ctaButton}
                 <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
               </Button>
             </Link>
-            <Link to={createPageUrl("About")} className="w-full max-w-xs sm:w-auto">
+            <Link to={`${createPageUrl("Contact")}?topic=meeting`} className="w-full max-w-xs sm:w-auto">
               <Button
                 variant="outline"
                 className="h-12 w-full rounded-full border-white/40 bg-white/10 px-7 text-sm font-extrabold text-white backdrop-blur-md hover:bg-white hover:text-[#082b86] sm:w-auto"
               >
-                {hero.aboutButton}
+                {hero.meetingButton}
               </Button>
             </Link>
           </div>

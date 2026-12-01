@@ -41,6 +41,8 @@ app.use(helmet({
       // React renders JSX style props as inline style="" attributes.
       'style-src': ["'self'", "'unsafe-inline'"],
       'connect-src': ["'self'"],
+      // The office map on the contact page is a Google Maps embed.
+      'frame-src': ["'self'", 'https://www.google.com', 'https://maps.google.com'],
     },
   },
   // Would otherwise require every externally-hosted image to send a CORP header, breaking them.
@@ -50,6 +52,9 @@ app.use(helmet({
 // No legitimate cross-origin caller today (the frontend calls this API same-origin).
 // Set CORS_ORIGIN in .env only if a separate trusted frontend needs access.
 app.use(cors(CORS_ORIGIN ? { origin: CORS_ORIGIN } : { origin: false }));
+// The site is served behind the hosting provider's proxy; trust one hop so rate
+// limits count each visitor's real IP instead of lumping everyone together.
+app.set('trust proxy', 1);
 app.use(express.json());
 
 // ── MongoDB connection ────────────────────────────────────────────────────────
@@ -75,7 +80,22 @@ function logAndFail(res, context, err) {
 const listingSchema = z.object({
   title: z.string().min(1).max(200),
   description: z.string().max(5000).optional(),
-  price: z.number().nonnegative(),
+  price: z.number().nonnegative().optional(),
+  price_on_request: z.boolean().optional(),
+  currency: z.enum(['ILS', 'USD', 'EUR']).optional(),
+  category: z.enum([
+    'residential_sale',
+    'residential_rent',
+    'commercial_sale',
+    'commercial_rent',
+    'new_projects_israel',
+    'projects_cyprus',
+    'investment',
+  ]).optional(),
+  floor: z.number().optional(),
+  balcony: z.boolean().optional(),
+  parking: z.number().nonnegative().optional(),
+  video_url: z.string().max(2000).optional(),
   property_type: z.enum(['apartment', 'house', 'villa', 'penthouse', 'commercial', 'land', 'building']),
   status: z.enum(['for_sale', 'for_rent', 'sold', 'rented']).default('for_sale'),
   bedrooms: z.number().nonnegative().optional(),
@@ -91,6 +111,9 @@ const listingSchema = z.object({
   is_featured: z.boolean().optional(),
   total_apartments: z.number().nonnegative().optional(),
   apartment_breakdown: z.array(z.object({ rooms: z.string(), count: z.number() })).optional(),
+}).refine((l) => l.price_on_request || l.price !== undefined, {
+  message: 'Price is required unless "price on request" is set',
+  path: ['price'],
 });
 
 const agentSchema = z.object({
@@ -287,6 +310,68 @@ app.delete('/api/articles/:id', requireAdmin, async (req, res) => {
     res.json({ success: true });
   } catch (err) {
     logAndFail(res, 'DELETE /api/articles/:id', err);
+  }
+});
+
+// ── Inquiries (contact forms) ─────────────────────────────────────────────────
+const inquirySchema = z.object({
+  type: z.enum(['private', 'business']),
+  topic: z.string().max(100).optional(),
+  name: z.string().trim().min(2).max(120),
+  phone: z.string().trim().min(7).max(30).regex(/^[0-9+\-()\s]+$/),
+  email: z.union([z.string().trim().email().max(200), z.literal('')]).optional(),
+  company: z.string().max(200).optional(),
+  role: z.string().max(100).optional(),
+  listing: z.string().max(300).optional(),
+  message: z.string().max(3000).optional(),
+  marketing_consent: z.boolean().optional(),
+  // Honeypot: real visitors never see or fill this field.
+  website: z.string().max(500).optional(),
+});
+
+const inquiryLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests. Please try again later.' },
+});
+
+app.post('/api/inquiries', inquiryLimiter, validateBody(inquirySchema), async (req, res) => {
+  const { website, ...data } = req.body;
+  // Bots that fill the hidden field get a normal-looking reply and nothing is saved.
+  if (website) return res.json({ success: true });
+  try {
+    await db.collection('inquiries').insertOne({
+      ...data,
+      marketing_consent: Boolean(data.marketing_consent),
+      id: Date.now().toString(),
+      created_date: new Date().toISOString(),
+    });
+    res.json({ success: true });
+  } catch (err) {
+    logAndFail(res, 'POST /api/inquiries', err);
+  }
+});
+
+app.get('/api/inquiries', requireAdmin, async (req, res) => {
+  try {
+    const inquiries = await db.collection('inquiries')
+      .find()
+      .sort({ created_date: -1 })
+      .toArray();
+    res.json(inquiries.map(clean));
+  } catch (err) {
+    logAndFail(res, 'GET /api/inquiries', err);
+  }
+});
+
+app.delete('/api/inquiries/:id', requireAdmin, async (req, res) => {
+  try {
+    await db.collection('inquiries').deleteOne({ id: req.params.id });
+    res.json({ success: true });
+  } catch (err) {
+    logAndFail(res, 'DELETE /api/inquiries/:id', err);
   }
 });
 

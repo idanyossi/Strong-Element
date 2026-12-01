@@ -7,6 +7,7 @@ import { ArrowLeft, Bath, Bed, Maximize } from "lucide-react";
 import { motion } from "framer-motion";
 import { Skeleton } from "@/components/ui/skeleton";
 import { he } from "@/locales/he";
+import { formatPrice } from "@/lib/listing-format";
 
 const { featuredListings: t, statusLabels } = he;
 
@@ -72,7 +73,7 @@ export default function FeaturedListings() {
                 </div>
                 <div className="px-4 py-5">
                   <p className="text-2xl font-bold tracking-[-0.04em] text-[#082b86]">
-                    ${listing.price?.toLocaleString()}
+                    {formatPrice(listing)}
                   </p>
                   <h3 className="mt-2 text-xl font-bold tracking-[-0.035em] text-[#111]">
                     {listing.title}

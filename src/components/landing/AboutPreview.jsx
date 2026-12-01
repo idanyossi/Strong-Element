@@ -1,14 +1,14 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { ArrowLeft, Shield, TrendingUp, Users } from "lucide-react";
+import { ArrowLeft, Award, Network, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 import { he } from "@/locales/he";
 
 const iconMap = {
-  relationships: Shield,
-  legal: TrendingUp,
-  marketing: Users,
+  experience: Award,
+  team: Sparkles,
+  network: Network,
 };
 
 const { aboutPreview } = he;

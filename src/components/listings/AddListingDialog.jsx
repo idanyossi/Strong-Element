@@ -23,7 +23,7 @@ import { Switch } from "@/components/ui/switch";
 import { Plus, Pencil, Loader2 } from "lucide-react";
 import { he } from "@/locales/he";
 
-const { listingForm: t, propertyTypeLabels, statusLabels } = he;
+const { listingForm: t, propertyTypeLabels, statusLabels, listingCategoryLabels } = he;
 
 const PROPERTY_TYPES = ["apartment", "house", "villa", "penthouse", "commercial", "land", "building"];
 const ROOM_OPTIONS = ["1", "2", "3", "4", "5", "6+"];
@@ -31,7 +31,14 @@ const ROOM_OPTIONS = ["1", "2", "3", "4", "5", "6+"];
 const initialForm = {
   title: "",
   description: "",
+  category: "none",
   price: "",
+  price_on_request: false,
+  currency: "ILS",
+  floor: "",
+  parking: "",
+  balcony: false,
+  video_url: "",
   property_type: "apartment",
   status: "for_sale",
   bedrooms: "",
@@ -46,7 +53,7 @@ const initialForm = {
   apartment_breakdown: [],
 };
 
-const NUMBER_FIELDS = ["price", "bedrooms", "bathrooms", "area_sqft", "total_apartments"];
+const NUMBER_FIELDS = ["price", "bedrooms", "bathrooms", "area_sqft", "total_apartments", "floor", "parking"];
 
 // Turns a saved listing into form state: numbers become strings for the inputs,
 // and fields the form doesn't show (gallery, features, agent) are carried along.
@@ -55,7 +62,14 @@ const toForm = (item) => {
   const { id, created_date, updated_date, ...rest } = item;
   // Optional fields saved as null would fail validation on save, so drop them.
   Object.keys(rest).forEach((key) => rest[key] === null && delete rest[key]);
-  const form = { ...initialForm, ...rest, apartment_breakdown: rest.apartment_breakdown || [] };
+  const form = {
+    ...initialForm,
+    ...rest,
+    apartment_breakdown: rest.apartment_breakdown || [],
+    category: rest.category || "none",
+    // Listings saved before the currency field existed were priced in dollars.
+    currency: rest.currency || "USD",
+  };
   NUMBER_FIELDS.forEach((key) => {
     form[key] = rest[key] === undefined || rest[key] === null ? "" : String(rest[key]);
   });
@@ -87,9 +101,14 @@ export default function AddListingDialog({ item } = {}) {
   const handleSubmit = (e) => {
     e.preventDefault();
     /** @type {any} */
+    const toNumber = (v) => (v === "" || v === undefined ? undefined : Number(v));
+    const { category, ...rest } = form;
     const data = {
-      ...form,
-      price: form.price ? Number(form.price) : undefined,
+      ...rest,
+      ...(category !== "none" ? { category } : {}),
+      price: toNumber(form.price),
+      floor: toNumber(form.floor),
+      parking: toNumber(form.parking),
       bedrooms: form.bedrooms ? Number(form.bedrooms) : undefined,
       bathrooms: form.bathrooms ? Number(form.bathrooms) : undefined,
       area_sqft: form.area_sqft ? Number(form.area_sqft) : undefined,
@@ -154,16 +173,51 @@ export default function AddListingDialog({ item } = {}) {
               className="rounded-none mt-1 h-24"
             />
           </div>
+          <div>
+            <Label>{t.categoryLabel}</Label>
+            <Select value={form.category} onValueChange={(v) => update("category", v)}>
+              <SelectTrigger className="rounded-none mt-1">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">{t.noCategory}</SelectItem>
+                {Object.entries(listingCategoryLabels).map(([value, label]) => (
+                  <SelectItem key={value} value={value}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>{t.priceLabel}</Label>
-              <Input
-                type="number"
-                value={form.price}
-                onChange={(e) => update("price", e.target.value)}
-                required
-                className="rounded-none mt-1"
-              />
+              <Label>{t.priceLabel}{form.price_on_request ? "" : " *"}</Label>
+              <div className="mt-1 flex gap-2">
+                <Input
+                  type="number"
+                  value={form.price}
+                  onChange={(e) => update("price", e.target.value)}
+                  required={!form.price_on_request}
+                  className="rounded-none"
+                />
+                <Select value={form.currency} onValueChange={(v) => update("currency", v)}>
+                  <SelectTrigger className="w-24 rounded-none" aria-label={t.currencyLabel}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ILS">₪</SelectItem>
+                    <SelectItem value="USD">$</SelectItem>
+                    <SelectItem value="EUR">€</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <label className="mt-2 flex items-center gap-2 text-sm text-slate-600">
+                <Switch
+                  checked={form.price_on_request}
+                  onCheckedChange={(v) => update("price_on_request", v)}
+                />
+                {t.priceOnRequestLabel}
+              </label>
             </div>
             <div>
               <Label>{t.propertyTypeLabel}</Label>
@@ -210,6 +264,33 @@ export default function AddListingDialog({ item } = {}) {
                   className="rounded-none mt-1"
                 />
               </div>
+            </div>
+          )}
+          {form.property_type !== "building" && (
+            <div className="grid grid-cols-3 gap-4 items-end">
+              <div>
+                <Label>{t.floorLabel}</Label>
+                <Input
+                  type="number"
+                  value={form.floor}
+                  onChange={(e) => update("floor", e.target.value)}
+                  className="rounded-none mt-1"
+                />
+              </div>
+              <div>
+                <Label>{t.parkingLabel}</Label>
+                <Input
+                  type="number"
+                  min="0"
+                  value={form.parking}
+                  onChange={(e) => update("parking", e.target.value)}
+                  className="rounded-none mt-1"
+                />
+              </div>
+              <label className="flex h-10 items-center gap-2 text-sm">
+                <Switch checked={form.balcony} onCheckedChange={(v) => update("balcony", v)} />
+                {t.balconyLabel}
+              </label>
             </div>
           )}
           {form.property_type === "building" && (
@@ -283,6 +364,15 @@ export default function AddListingDialog({ item } = {}) {
             <Input
               value={form.image_url}
               onChange={(e) => update("image_url", e.target.value)}
+              placeholder="https://..."
+              className="rounded-none mt-1"
+            />
+          </div>
+          <div>
+            <Label>{t.videoUrlLabel}</Label>
+            <Input
+              value={form.video_url}
+              onChange={(e) => update("video_url", e.target.value)}
               placeholder="https://..."
               className="rounded-none mt-1"
             />

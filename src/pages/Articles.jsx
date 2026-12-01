@@ -33,10 +33,17 @@ export default function Articles() {
 
   const categories = [
     { value: "all", label: t.allCategory },
-    ...Object.entries(t.categoryLabels).map(([k, v]) => ({
-      value: k,
-      label: v,
-    })),
+    // The three blog sections always show; older categories only if articles still use them.
+    ...Object.entries(t.categoryLabels)
+      .filter(
+        ([k]) =>
+          ["market_insights", "investment_tips", "guides"].includes(k) ||
+          articles.some((a) => a.category === k)
+      )
+      .map(([k, v]) => ({
+        value: k,
+        label: v,
+      })),
   ];
 
   return (

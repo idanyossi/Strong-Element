@@ -4,7 +4,12 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/api/client";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { Trash2, LogOut, ArrowUpRight, Building2, Users, FileText, Loader2 } from "lucide-react";
+import { Trash2, LogOut, ArrowUpRight, Building2, Users, FileText, Loader2, Inbox, Phone, Mail } from "lucide-react";
+import { he } from "@/locales/he";
+import { formatPrice } from "@/lib/listing-format";
+
+const { contactPage: contactT } = he;
+const labelFor = (list, value) => list.find((o) => o.value === value)?.label || value;
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,7 +23,7 @@ export default function Admin() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [tab, setTab] = useState("listings");
+  const [tab, setTab] = useState("inquiries");
   const queryClient = useQueryClient();
 
   const handleLogin = async (e) => {
@@ -48,6 +53,16 @@ export default function Admin() {
     queryKey: ["articles"],
     queryFn: () => api.articles.list(),
     enabled: isAdmin,
+  });
+
+  const { data: inquiries = [] } = useQuery({
+    queryKey: ["inquiries"],
+    queryFn: () => api.inquiries.list(),
+    enabled: isAdmin,
+  });
+  const deleteInquiryMutation = useMutation({
+    mutationFn: (id) => api.inquiries.delete(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["inquiries"] }),
   });
 
   const deleteListingMutation = useMutation({
@@ -117,6 +132,7 @@ export default function Admin() {
   }
 
   const tabs = [
+    { key: "inquiries", label: "Inquiries", count: inquiries.length, icon: Inbox },
     { key: "listings", label: "Listings", count: listings.length, icon: Building2 },
     { key: "agents", label: "Agents", count: agents.length, icon: Users },
     { key: "articles", label: "Articles", count: articles.length, icon: FileText },
@@ -146,7 +162,7 @@ export default function Admin() {
       </div>
 
       <div className="mx-auto max-w-5xl px-8 py-8">
-        <div className="grid grid-cols-3 gap-4 mb-8">
+        <div className="grid grid-cols-2 gap-4 mb-8 md:grid-cols-4">
           {tabs.map(({ key, label, count, icon: Icon }) => (
             <div key={key} className="bg-white rounded-[12px] p-6">
               <Icon className="h-5 w-5 text-[#082b86] mb-3" aria-hidden="true" />
@@ -183,6 +199,68 @@ export default function Admin() {
             {tab === "articles" && <AddArticleDialog />}
           </div>
 
+          {tab === "inquiries" && (
+            <div className="space-y-3">
+              {inquiries.length === 0 && (
+                <p className="text-sm text-slate-400 py-8 text-center">No inquiries yet.</p>
+              )}
+              {inquiries.map((item) => (
+                <div key={item.id} className="flex items-start justify-between gap-4 rounded-[10px] bg-[#f4f4f4] p-4">
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${
+                          item.type === "business" ? "bg-[#082b86] text-white" : "bg-white text-[#082b86]"
+                        }`}
+                      >
+                        {item.type === "business" ? contactT.businessTab : contactT.privateTab}
+                      </span>
+                      <span className="text-xs font-bold text-slate-500">
+                        {labelFor(item.type === "business" ? contactT.businessTopics : contactT.privateTopics, item.topic)}
+                      </span>
+                      <span className="text-xs text-slate-400">
+                        {new Date(item.created_date).toLocaleString("he-IL")}
+                      </span>
+                    </div>
+                    <p className="font-bold text-[#082b86]">
+                      {item.name}
+                      {item.company ? ` · ${item.company}` : ""}
+                      {item.role ? ` · ${labelFor(contactT.roles, item.role)}` : ""}
+                    </p>
+                    <div className="flex flex-wrap gap-4 text-sm text-slate-600">
+                      <a href={`tel:${item.phone}`} className="flex items-center gap-1 hover:text-[#082b86]" dir="ltr">
+                        <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                        {item.phone}
+                      </a>
+                      {item.email && (
+                        <a href={`mailto:${item.email}`} className="flex items-center gap-1 hover:text-[#082b86]" dir="ltr">
+                          <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                          {item.email}
+                        </a>
+                      )}
+                    </div>
+                    {item.listing && <p className="text-sm text-slate-600">Property: {item.listing}</p>}
+                    {item.message && <p className="whitespace-pre-line text-sm text-slate-600">{item.message}</p>}
+                    <p className="text-xs text-slate-400">
+                      Marketing consent: {item.marketing_consent ? "yes" : "no"}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => {
+                      if (window.confirm(`Delete inquiry from "${item.name}"?`))
+                        deleteInquiryMutation.mutate(item.id);
+                    }}
+                    className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600 hover:bg-red-200 transition-colors"
+                    type="button"
+                    aria-label={`Delete inquiry from ${item.name}`}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
           {tab === "listings" && (
             <div className="space-y-3">
               {listings.length === 0 && (
@@ -193,7 +271,7 @@ export default function Admin() {
                   <div>
                     <p className="font-bold text-[#082b86]">{item.title}</p>
                     <p className="text-sm text-slate-500">
-                      {item.city}{item.neighborhood ? ` · ${item.neighborhood}` : ""} · ${item.price?.toLocaleString()}
+                      {item.city}{item.neighborhood ? ` · ${item.neighborhood}` : ""} · {formatPrice(item)}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">

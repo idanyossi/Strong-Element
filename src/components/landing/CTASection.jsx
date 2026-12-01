@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Phone } from "lucide-react";
+import { ArrowLeft, Briefcase } from "lucide-react";
 import { he } from "@/locales/he";
 
 const { cta } = he;
@@ -32,18 +32,18 @@ export default function CTASection() {
         </p>
 
         <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
-          <Link to={createPageUrl("Listings")}>
+          <Link to={`${createPageUrl("Contact")}?topic=consultation`}>
             <Button className="h-14 w-full rounded-full bg-white px-9 text-sm font-extrabold text-[#082b86] hover:bg-slate-100 sm:w-auto">
               {cta.primaryButton}
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </Button>
           </Link>
-          <Link to={createPageUrl("Agents")}>
+          <Link to={`${createPageUrl("Contact")}?type=business`}>
             <Button
               variant="outline"
               className="h-14 w-full rounded-full border-white/35 bg-white/10 px-9 text-sm font-extrabold text-white backdrop-blur-md hover:bg-white hover:text-[#082b86] sm:w-auto"
             >
-              <Phone className="h-4 w-4" aria-hidden="true" />
+              <Briefcase className="h-4 w-4" aria-hidden="true" />
               {cta.secondaryButton}
             </Button>
           </Link>

@@ -1,8 +1,11 @@
 import React, { useEffect, useRef } from "react";
-import { Bed, Bath, Maximize, MapPin, X } from "lucide-react";
+import { Bed, Bath, Building, Car, Maximize, MapPin, PlayCircle, Sun, X, ArrowLeft } from "lucide-react";
+import { Link } from "react-router-dom";
+import { createPageUrl } from "@/utils";
 import { he } from "@/locales/he";
+import { formatPrice } from "@/lib/listing-format";
 
-const { listingModal: t, propertyTypeLabels, statusLabels } = he;
+const { listingModal: t, propertyTypeLabels, statusLabels, listingCategoryLabels, listingDisplay: d } = he;
 
 export default function ListingModal({ listing, onClose }) {
   const closeButtonRef = useRef(null);
@@ -65,7 +68,7 @@ export default function ListingModal({ listing, onClose }) {
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-[#082b86] font-bold text-2xl">
-                ${listing.price?.toLocaleString()}
+                {formatPrice(listing)}
               </p>
               <h2 id="listing-dialog-title" className="mt-1 text-xl font-bold text-[#0A1628] leading-tight">
                 {listing.title}
@@ -106,6 +109,32 @@ export default function ListingModal({ listing, onClose }) {
             )}
           </div>
 
+          {(listing.floor != null || listing.balcony || listing.parking > 0) && (
+            <div className="mt-3 flex flex-wrap items-center gap-6 text-slate-600 text-sm">
+              {listing.floor != null && (
+                <span className="flex items-center gap-1.5">
+                  <Building className="w-4 h-4" aria-hidden="true" /> {d.floor} {listing.floor}
+                </span>
+              )}
+              {listing.balcony && (
+                <span className="flex items-center gap-1.5">
+                  <Sun className="w-4 h-4" aria-hidden="true" /> {d.balcony}
+                </span>
+              )}
+              {listing.parking > 0 && (
+                <span className="flex items-center gap-1.5">
+                  <Car className="w-4 h-4" aria-hidden="true" /> {d.parkingCount(listing.parking)}
+                </span>
+              )}
+            </div>
+          )}
+
+          {listing.category && listingCategoryLabels[listing.category] && (
+            <p className="mt-3 inline-block rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-[#082b86]">
+              {listingCategoryLabels[listing.category]}
+            </p>
+          )}
+
           {listing.property_type === "building" && (listing.total_apartments || listing.apartment_breakdown?.length > 0) && (
             <div className="mt-5">
               <h3 className="text-sm font-semibold text-[#0A1628] uppercase tracking-wider mb-3">
@@ -139,6 +168,28 @@ export default function ListingModal({ listing, onClose }) {
               </p>
             </div>
           )}
+
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <Link
+              to={`${createPageUrl("Contact")}?topic=property&listing=${encodeURIComponent(listing.title)}`}
+              onClick={onClose}
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#082b86] px-6 py-3 text-sm font-extrabold text-white hover:bg-[#06216b]"
+            >
+              {t.inquireButton}
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            {/^https?:\/\//.test(listing.video_url || "") && (
+              <a
+                href={listing.video_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-slate-100 px-6 py-3 text-sm font-extrabold text-[#082b86] hover:bg-slate-200"
+              >
+                <PlayCircle className="h-4 w-4" aria-hidden="true" />
+                {d.video}
+              </a>
+            )}
+          </div>
         </div>
       </div>
     </div>

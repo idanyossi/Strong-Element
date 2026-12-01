@@ -1,6 +1,7 @@
 import React from "react";
 import { Bed, Bath, Maximize, MapPin, Trash2 } from "lucide-react";
 import { he } from "@/locales/he";
+import { formatPrice } from "@/lib/listing-format";
 
 const { listingCard: t, propertyTypeLabels, statusLabels } = he;
 
@@ -52,7 +53,7 @@ export default function ListingCard({ listing, isAdmin, onDelete }) {
       </div>
       <div className="px-4 py-5">
         <p className="text-2xl font-bold tracking-[-0.04em] text-[#082b86]">
-          ${listing.price?.toLocaleString()}
+          {formatPrice(listing)}
         </p>
         <h3 className="mt-1.5 line-clamp-1 text-xl font-bold tracking-[-0.035em] text-[#111]">
           {listing.title}
