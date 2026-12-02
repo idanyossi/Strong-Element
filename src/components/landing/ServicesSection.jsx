@@ -5,7 +5,7 @@ import {
   ArrowLeft,
   Briefcase,
   Building2,
-  Globe2,
+  MapPin,
   Handshake,
   Home,
   Megaphone,
@@ -75,20 +75,20 @@ export default function ServicesSection() {
           </div>
 
           <Link
-            to={createPageUrl("Cyprus")}
+            to={createPageUrl("Listings")}
             className="group flex flex-col justify-between gap-6 rounded-2xl bg-[#082b86] p-7 text-white sm:flex-row sm:items-center"
           >
             <div className="flex items-start gap-4">
               <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-white text-[#082b86]">
-                <Globe2 className="h-5 w-5" aria-hidden="true" />
+                <MapPin className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>
-                <h3 className="text-xl font-black tracking-[-0.035em]">{t.cyprusTitle}</h3>
-                <p className="mt-2 font-bold text-white/80">{t.cyprusText}</p>
+                <h3 className="text-xl font-black tracking-[-0.035em]">{t.areaTitle}</h3>
+                <p className="mt-2 font-bold text-white/80">{t.areaText}</p>
               </div>
             </div>
             <span className="inline-flex flex-shrink-0 items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-extrabold text-[#082b86] transition-colors group-hover:bg-slate-100">
-              {t.cyprusLink}
+              {t.areaLink}
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </span>
           </Link>

@@ -8,6 +8,7 @@ import { MongoClient } from 'mongodb';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { config } from 'dotenv';
+import { seedTeamOnce } from './team-data.js';
 
 config();
 
@@ -388,6 +389,13 @@ app.get('*', (req, res) => {
 async function startServer() {
   assertRequiredEnv();
   await connectDB();
+  try {
+    const added = await seedTeamOnce(db);
+    if (added.length) console.log(`Team added: ${added.join(', ')}`);
+  } catch (err) {
+    // Never block the site from starting over this.
+    console.error('Team seed failed:', err.message);
+  }
   // Add '0.0.0.0' right after PORT
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`API server running at http://0.0.0.0:${PORT}`);
