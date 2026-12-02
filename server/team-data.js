@@ -38,12 +38,6 @@ export const team = [
     specializations: ['השכרות', 'פרויקטים חדשים'],
   },
   {
-    name: 'Ziv Molcho',
-    title: 'מנהל תפעול המשרד',
-    bio: 'עוסק בנדל"ן למגורים, נכסי יוקרה, נדל"ן מסחרי למכירה ולהשכרה ושיווק פרויקטים חדשים בתל אביב והסביבה.',
-    specializations: ['מגורים ויוקרה', 'נדל"ן מסחרי', 'שיווק פרויקטים'],
-  },
-  {
     name: 'Guy Baruch',
     title: 'מנהל המשרד',
     // The brief asks to confirm how legal services are presented before showing
@@ -84,4 +78,22 @@ export async function seedTeamOnce(db) {
   const added = await addMissingTeam(db);
   await meta.insertOne({ key: 'team_seeded', date: new Date().toISOString(), added });
   return added;
+}
+
+/**
+ * One-time removals from the team, each run once per database (marker in `meta`).
+ * Ziv Molcho is off the team page until his details are updated.
+ */
+const removals = [{ key: 'remove_ziv_molcho_2026_12', name: 'Ziv Molcho' }];
+
+export async function applyTeamRemovalsOnce(db) {
+  const meta = db.collection('meta');
+  const removed = [];
+  for (const { key, name } of removals) {
+    if (await meta.findOne({ key })) continue;
+    await db.collection('agents').deleteOne({ name });
+    await meta.insertOne({ key, date: new Date().toISOString() });
+    removed.push(name);
+  }
+  return removed;
 }

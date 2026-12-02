@@ -8,7 +8,7 @@ import { MongoClient } from 'mongodb';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { config } from 'dotenv';
-import { seedTeamOnce } from './team-data.js';
+import { applyTeamRemovalsOnce, seedTeamOnce } from './team-data.js';
 
 config();
 
@@ -392,6 +392,8 @@ async function startServer() {
   try {
     const added = await seedTeamOnce(db);
     if (added.length) console.log(`Team added: ${added.join(', ')}`);
+    const removed = await applyTeamRemovalsOnce(db);
+    if (removed.length) console.log(`Team removed: ${removed.join(', ')}`);
   } catch (err) {
     // Never block the site from starting over this.
     console.error('Team seed failed:', err.message);
