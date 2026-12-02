@@ -4,6 +4,7 @@ import { Menu, X } from "lucide-react";
 import { createPageUrl } from "@/utils";
 import Footer from "./components/shared/Footer";
 import CookieNotice from "./components/shared/CookieNotice";
+import AccessibilityMenu from "./components/shared/AccessibilityMenu";
 import { he } from "@/locales/he";
 
 const { brand, common, layout, routes } = he;
@@ -29,6 +30,7 @@ export default function Layout({ children, currentPageName }) {
       : "bg-transparent";
 
   return (
+    <AccessibilityMenu>
     <div className="min-h-screen flex flex-col">
       <a href="#main-content" className="skip-link">
         {layout.skipToMain}
@@ -125,5 +127,6 @@ export default function Layout({ children, currentPageName }) {
       <Footer />
       <CookieNotice />
     </div>
+    </AccessibilityMenu>
   );
 }
