@@ -52,9 +52,10 @@ app.use(helmet({
 // No legitimate cross-origin caller today (the frontend calls this API same-origin).
 // Set CORS_ORIGIN in .env only if a separate trusted frontend needs access.
 app.use(cors(CORS_ORIGIN ? { origin: CORS_ORIGIN } : { origin: false }));
-// The site is served behind the hosting provider's proxy; trust one hop so rate
-// limits count each visitor's real IP instead of lumping everyone together.
-app.set('trust proxy', 1);
+// Requests reach the app through Cloudflare and then Railway's edge proxy; trust
+// those two hops so rate limits count each visitor's real IP instead of
+// lumping everyone behind the same proxy address together.
+app.set('trust proxy', 2);
 app.use(express.json());
 
 // ── MongoDB connection ────────────────────────────────────────────────────────
