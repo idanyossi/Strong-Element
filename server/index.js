@@ -9,6 +9,7 @@ import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { config } from 'dotenv';
 import { applyTeamRemovalsOnce, seedTeamOnce } from './team-data.js';
+import { applyContentUpdatesOnce } from './content-updates.js';
 
 config();
 
@@ -394,6 +395,8 @@ async function startServer() {
     if (added.length) console.log(`Team added: ${added.join(', ')}`);
     const removed = await applyTeamRemovalsOnce(db);
     if (removed.length) console.log(`Team removed: ${removed.join(', ')}`);
+    const listingsAdded = await applyContentUpdatesOnce(db);
+    if (listingsAdded.length) console.log(`Listings added: ${listingsAdded.join(', ')}`);
   } catch (err) {
     // Never block the site from starting over this.
     console.error('Team seed failed:', err.message);

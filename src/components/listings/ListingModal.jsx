@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from "react";
-import { Bed, Bath, Building, Car, Maximize, MapPin, PlayCircle, Sun, X, ArrowLeft } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Bed, Bath, Building, Car, ChevronLeft, ChevronRight, Maximize, MapPin, PlayCircle, Sun, X, ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { he } from "@/locales/he";
@@ -9,6 +9,16 @@ const { listingModal: t, propertyTypeLabels, statusLabels, listingCategoryLabels
 
 export default function ListingModal({ listing, onClose }) {
   const closeButtonRef = useRef(null);
+  const [photoIndex, setPhotoIndex] = useState(0);
+
+  // Main photo first, then the gallery, without duplicates.
+  const photos = listing
+    ? [...new Set([listing.image_url, ...(listing.gallery_urls || [])].filter(Boolean))]
+    : [];
+
+  useEffect(() => {
+    setPhotoIndex(0);
+  }, [listing]);
 
   useEffect(() => {
     if (!listing) return undefined;
@@ -37,12 +47,35 @@ export default function ListingModal({ listing, onClose }) {
         aria-modal="true"
         aria-labelledby="listing-dialog-title"
       >
-        <div className="relative aspect-[16/9] overflow-hidden">
+        <div className="relative aspect-[4/3] overflow-hidden bg-[#0A1628]">
           <img
-            src={listing.image_url || "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80"}
-            alt={listing.title}
-            className="w-full h-full object-cover"
+            src={photos[photoIndex] || "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80"}
+            alt={photos.length > 1 ? `${listing.title} – ${t.photo} ${photoIndex + 1} ${t.photoOf} ${photos.length}` : listing.title}
+            className="w-full h-full object-contain"
           />
+          {photos.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={() => setPhotoIndex((i) => (i - 1 + photos.length) % photos.length)}
+                className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70"
+                aria-label={t.prevPhoto}
+              >
+                <ChevronRight className="h-5 w-5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setPhotoIndex((i) => (i + 1) % photos.length)}
+                className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70"
+                aria-label={t.nextPhoto}
+              >
+                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+              </button>
+              <span dir="ltr" className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-xs font-bold text-white" aria-live="polite">
+                {photoIndex + 1} / {photos.length}
+              </span>
+            </>
+          )}
           <button
             ref={closeButtonRef}
             onClick={onClose}
@@ -63,6 +96,25 @@ export default function ListingModal({ listing, onClose }) {
             )}
           </div>
         </div>
+
+        {photos.length > 1 && (
+          <div className="flex gap-2 overflow-x-auto px-6 pt-4">
+            {photos.map((src, i) => (
+              <button
+                key={src}
+                type="button"
+                onClick={() => setPhotoIndex(i)}
+                aria-label={`${t.photo} ${i + 1}`}
+                aria-current={i === photoIndex ? "true" : undefined}
+                className={`h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg border-2 ${
+                  i === photoIndex ? "border-[#082b86]" : "border-transparent opacity-70 hover:opacity-100"
+                }`}
+              >
+                <img src={src} alt="" className="h-full w-full object-cover" />
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="p-8">
           <div className="flex items-start justify-between gap-4">

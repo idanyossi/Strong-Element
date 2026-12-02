@@ -252,6 +252,10 @@ export const he = {
     roomsSuffix: "חדרים",
     descriptionHeading: "תיאור",
     inquireButton: "בירור לגבי הנכס",
+    photo: "תמונה",
+    photoOf: "מתוך",
+    prevPhoto: "התמונה הקודמת",
+    nextPhoto: "התמונה הבאה",
   },
 
   listingForm: {
